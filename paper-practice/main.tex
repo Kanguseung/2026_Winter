@@ -1,7 +1,8 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.5cm]{geometry}
+\documentclass[11pt,a4paper,twocolumn]{article}
+\usepackage[top=1.7cm,bottom=1.9cm,left=1.8cm,right=1.8cm,columnsep=0.8cm]{geometry}
 \usepackage{amsmath}
 \usepackage{booktabs}
+\usepackage{xcolor}
 \usepackage{kotex}
 
 % 컴퓨터에 있는 한글 글꼴을 골라 씁니다 (Windows, Mac, 그 외)
@@ -16,58 +17,96 @@
 \renewcommand{\tablename}{표}
 \renewcommand{\refname}{참고문헌}
 
-\title{AU-AIR 데이터셋의 비행 고도별 사람 라벨 분포 분석}
-\author{강현승}
-\date{}
+% 학술대회 논문 양식: 절 제목, 표 간격
+\makeatletter
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{1.6ex plus .4ex}{.6ex}{\normalfont\large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{1.1ex plus .3ex}{.4ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\setlength{\tabcolsep}{4pt}
+\setlength{\intextsep}{7pt}
+\setlength{\textfloatsep}{9pt}
+\setlength{\dbltextfloatsep}{9pt}
+\setlength{\floatsep}{7pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\parskip}{0pt}
+\definecolor{cAll}{HTML}{257DE0}
+\definecolor{cEx}{HTML}{F47230}
+\renewcommand{\figurename}{그림}
+\setlength{\emergencystretch}{2em}
+
 
 \begin{document}
-\maketitle
-
-\begin{abstract}
+\twocolumn[
+\begin{center}
+  {\LARGE\bfseries AU-AIR 데이터셋의 비행 고도별 사람 라벨 분포 분석\par}
+  \vspace{1em}
+  {\large 강현승\par}
+  \vspace{.3em}
+  {소속: 성결대학교 컴퓨터공학과\par}
+\end{center}
+\vspace{.5em}
+\noindent
 이 연구는 드론 데이터셋 AU-AIR의 사람 라벨이 비행 고도별로 어떻게 분포하는지 분석했다.
 32,823프레임의 주석을 고도 세 구간으로 나누어 사람 라벨 5,158개를 집계했다.
 100프레임당 라벨은 15m 이상 25m 미만에서 20.8개로 가장 많았다.
 그러나 비행 하나를 빼면 이 값은 10.3개로 줄었다.
+이 비행은 전체 프레임의 7.9\%였지만 사람 라벨의 40.4\%를 차지했다.
+라벨이 적은 비행을 빼도 구간별 값이 크게 바뀌었다.
 따라서 고도별로 비교할 때는 비행별 분포도 함께 확인해야 한다고 보았다.
-\end{abstract}
+
+\vspace{.6em}
+\noindent\textbf{주제어:} 드론, 비행 고도, 사람 라벨, 라벨 분포, AU-AIR
+\vspace{1.5em}
+]
 
 \section{서론}
 드론의 고도가 높아지면 물체가 이미지에서 차지하는 면적이 작아지는 경향이 있었다~\cite{auair}.
-따라서 고도별로 탐지 성능을 비교하는 일이 필요하다고 보았다.
+따라서 고도별 성능 비교가 필요하다고 보았다.
 그런데 라벨이 특정 조건에 쏠리면 모델도 그 조건에 치우칠 수 있었다~\cite{kiefer}.
-이에 성능을 비교하기 전에 라벨 분포부터 확인하고자 했다.
+이에 성능보다 라벨 분포를 먼저 확인했다.
 
-Bozcan과 Kayacan은 프레임마다 고도를 기록한 AU-AIR를 제안했다~\cite{auair}.
+이 연구는 AU-AIR의 사람 라벨을 대상으로 두 가지를 물었다.
+첫째, 사람 라벨의 수와 크기가 고도 구간별로 어떻게 다른지 살폈다.
+둘째, 그 차이가 특정 비행을 빼도 유지되는지 확인했다.
+
+\section{관련 연구}
+Bozcan과 Kayacan은 프레임마다 고도, 위치, 속도를 기록한 AU-AIR를 제안했다~\cite{auair}.
+Du 등은 고도를 낮음, 중간, 높음으로 표시한 UAVDT를 제안했다~\cite{uavdt}.
+다만 UAVDT의 탐지 대상은 차량이었다.
+Shen 등은 드론 위치와 사람 자세를 기록한 Archangel을 제안했다~\cite{archangel}.
 Kiefer 등은 UAVDT와 VisDrone의 라벨이 고도, 각도, 시간대별로 쏠려 있음을 보였다~\cite{kiefer}.
-이 연구는 AU-AIR의 사람 라벨이 고도와 비행에 따라 어떻게 분포하는지 분석했다.
 
 \section{방법}
-프레임마다 고도 값이 있는 AU-AIR를 분석 대상으로 정했다~\cite{auair}.
-
+\subsection{데이터}
+프레임마다 고도 값이 있는 AU-AIR를 분석 대상으로 정했다.
+이 데이터는 Parrot Bebop 2로 촬영했고, 여덟 가지 물체를 라벨링했다~\cite{auair}.
 이미지는 보지 않고 주석 파일 전체를 집계했다.
+고도 단위는 원 논문에 따라 mm로 읽었고, 값의 범위는 2.8m에서 30.6m였다.
+
+\subsection{구간과 측정 항목}
 고도는 주요 촬영 고도인 10, 20, 30m~\cite{auair}에 맞춰 세 구간으로 나누었다.
-고도 단위는 원 논문에 따라 mm로 읽었다~\cite{auair}.
-비행은 이미지 파일 이름의 촬영 시각으로 구분했고, 모두 8개였다.
+구간은 15m 미만, 15m 이상 25m 미만, 25m 이상으로 정했다.
+표에서는 가운데 구간을 15--25m로 적었다.
+비행 8개는 이미지 파일 이름의 촬영 시각으로 구분했다.
 
-구간마다 사람 라벨 수와 100프레임당 라벨 수를 구했다.
-사람 박스 높이의 중앙값도 함께 구했다.
+구간마다 프레임 수가 달라 100프레임당 라벨 수를 함께 구했다.
+박스 크기는 높이의 중앙값과 면적으로 살폈다.
+면적은 COCO 평가 코드의 기준에 따라 나누었다~\cite{coco}.
+$32^2$픽셀 미만은 작음, $96^2$픽셀 미만은 중간, 그 이상은 큼으로 분류했다.
+또 비행을 하나씩 빼며 값을 다시 구했다.
 
-\section{결과}
-\subsection{고도 구간별 분포}
-표~\ref{tab:band}에 고도 구간별 집계 결과를 정리했다.
-100프레임당 라벨은 15m 이상 25m 미만에서 가장 많았다.
-박스 높이의 중앙값도 이 구간에서 75px로 가장 컸다.
-
-\begin{table}[h]
-  \centering
-  \caption{고도 구간별 사람 라벨 분포}
+\begin{table}[!t]
+  \centering\small
+  \caption{고도 구간별 사람 라벨 분포 (높이는 중앙값)}
   \label{tab:band}
   \begin{tabular}{lrrrr}
     \toprule
-    고도 & 전체 프레임 & 사람 라벨 & 100프레임당 라벨 & 박스 높이 중앙값 \\
+    고도 & 프레임 & 라벨 & 100프레임당 & 박스 높이 \\
     \midrule
     15m 미만 & 8,293 & 956 & 11.5 & 67.5px \\
-    15m 이상 25m 미만 & 13,900 & 2,897 & 20.8 & 75px \\
+    15--25m & 13,900 & 2,897 & 20.8 & 75px \\
     25m 이상 & 10,630 & 1,305 & 12.3 & 54px \\
     \midrule
     합계 & 32,823 & 5,158 & 15.7 & 68px \\
@@ -75,64 +114,136 @@ Kiefer 등은 UAVDT와 VisDrone의 라벨이 고도, 각도, 시간대별로 쏠
   \end{tabular}
 \end{table}
 
+\begin{table*}[!t]
+  \centering\small
+  \caption{비행별 사람 라벨과, 해당 비행을 뺐을 때 구간별 100프레임당 라벨 수}
+  \label{tab:loo}
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    & & \multicolumn{2}{c}{고도 (m)} & \multicolumn{3}{c}{사람 라벨} & \multicolumn{3}{c}{해당 비행을 뺀 결과} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+    비행 & 프레임 & 범위 & 중앙값 & 개수 & 비율 & 100프레임당 & 15m 미만 & 15--25m & 25m 이상 \\
+    \midrule
+    8/29 09:11 & 2,592 & 12.7--29.4 & 20.8 & 2,085 & 40.4\% & 80.4 & 11.3 & 10.3 & 9.1 \\
+    9/5 09:17 & 5,734 & 3.3--12.7 & 11.6 & 425 & 8.2\% & 7.4 & 20.8 & 20.8 & 12.3 \\
+    9/5 10:31 & 6,840 & 14.5--20.7 & 20.3 & 201 & 3.9\% & 2.9 & 11.5 & 38.2 & 12.3 \\
+    9/5 11:19 & 771 & 8.4--30.5 & 28.7 & 21 & 0.4\% & 2.7 & 11.6 & 20.9 & 12.9 \\
+    9/5 11:25 & 5,358 & 10.9--30.3 & 29.2 & 170 & 3.3\% & 3.2 & 11.6 & 21.1 & 20.8 \\
+    9/5 14:21 & 2,962 & 10.0--30.6 & 23.5 & 480 & 9.3\% & 16.2 & 9.7 & 21.1 & 12.8 \\
+    9/5 14:35 & 1,580 & 2.8--29.7 & 14.7 & 267 & 5.2\% & 16.9 & 11.1 & 21.1 & 11.9 \\
+    9/6 15:07 & 6,986 & 4.0--30.5 & 21.8 & 1,509 & 29.3\% & 21.6 & 10.7 & 19.9 & 9.5 \\
+    \midrule
+    전체 & 32,823 & 2.8--30.6 & -- & 5,158 & 100\% & 15.7 & 11.5 & 20.8 & 12.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{결과}
+\subsection{고도 구간별 분포}
+표~\ref{tab:band}에 고도 구간별 집계 결과를 정리했다.
+100프레임당 라벨은 15m 이상 25m 미만에서 가장 많았다.
+박스 높이의 중앙값도 이 구간에서 75px로 가장 컸다.
+사람이 없는 프레임은 28,111개로 전체의 85.6\%였다.
+사람이 있는 4,712프레임 중 92.4\%에는 한 명만 있었다.
+
 \subsection{한 비행의 영향}
 사람 라벨은 2019년 8월 29일 비행에 쏠려 있었다.
 이 비행은 전체 프레임의 7.9\%였지만 사람 라벨의 40.4\%를 차지했다.
-표~\ref{tab:exclude}에는 이 비행을 뺀 결과를 정리했다.
-15m 이상 25m 미만의 100프레임당 라벨은 20.8개에서 10.3개로 줄었다.
+이 비행을 빼면 15m 이상 25m 미만의 값은 20.8개에서 10.3개로 줄었다.
 박스 높이의 중앙값도 75px에서 55px로 줄었다.
 
-\begin{table}[h]
+그림~\ref{fig:bins}에는 고도를 5m 단위로 나눈 결과를 나타냈다.
+15m 이상 20m 미만의 값은 31.9개에서 17.2개로 줄었다.
+그러나 이 비행을 빼도 이 구간의 값이 가장 컸다.
+세 구간에서 거의 사라진 차이가 5m 단위에서는 남아 있었다.
+
+\begin{figure}[!ht]
   \centering
-  \caption{2019년 8월 29일 비행을 뺀 사람 라벨 분포}
-  \label{tab:exclude}
+  \setlength{\unitlength}{1cm}
+  \begin{picture}(8.2,4.55)(-0.65,-0.95)
+  \put(0,0.000){\textcolor{black!45}{\rule{7.5cm}{0.4pt}}}\put(-0.12,0.000){\makebox(0,0)[r]{\scriptsize 0}}
+  \put(0,0.857){\textcolor{black!15}{\rule{7.5cm}{0.4pt}}}\put(-0.12,0.857){\makebox(0,0)[r]{\scriptsize 10}}
+  \put(0,1.714){\textcolor{black!15}{\rule{7.5cm}{0.4pt}}}\put(-0.12,1.714){\makebox(0,0)[r]{\scriptsize 20}}
+  \put(0,2.571){\textcolor{black!15}{\rule{7.5cm}{0.4pt}}}\put(-0.12,2.571){\makebox(0,0)[r]{\scriptsize 30}}
+  \put(0.15,0){\textcolor{cAll}{\rule{0.38cm}{0.060cm}}}\put(0.58,0){\textcolor{cEx}{\rule{0.38cm}{0.060cm}}}\put(0.555,-0.24){\makebox(0,0){\scriptsize 0--5}}
+  \put(1.21,0){\textcolor{cAll}{\rule{0.38cm}{1.157cm}}}\put(1.64,0){\textcolor{cEx}{\rule{0.38cm}{1.157cm}}}\put(1.615,-0.24){\makebox(0,0){\scriptsize 5--10}}
+  \put(2.27,0){\textcolor{cAll}{\rule{0.38cm}{0.977cm}}}\put(2.70,0){\textcolor{cEx}{\rule{0.38cm}{0.960cm}}}\put(2.675,-0.24){\makebox(0,0){\scriptsize 10--15}}
+  \put(3.33,0){\textcolor{cAll}{\rule{0.38cm}{2.734cm}}}\put(3.76,0){\textcolor{cEx}{\rule{0.38cm}{1.474cm}}}\put(3.735,-0.24){\makebox(0,0){\scriptsize 15--20}}
+  \put(4.39,0){\textcolor{cAll}{\rule{0.38cm}{1.354cm}}}\put(4.82,0){\textcolor{cEx}{\rule{0.38cm}{0.643cm}}}\put(4.795,-0.24){\makebox(0,0){\scriptsize 20--25}}
+  \put(5.45,0){\textcolor{cAll}{\rule{0.38cm}{1.054cm}}}\put(5.88,0){\textcolor{cEx}{\rule{0.38cm}{0.771cm}}}\put(5.855,-0.24){\makebox(0,0){\scriptsize 25--30}}
+  \put(6.51,0){\textcolor{cAll}{\rule{0.38cm}{0.969cm}}}\put(6.94,0){\textcolor{cEx}{\rule{0.38cm}{0.969cm}}}\put(6.915,-0.24){\makebox(0,0){\scriptsize 30 이상}}
+  \put(3.52,2.874){\makebox(0,0){\scriptsize 31.9}}\put(3.95,1.614){\makebox(0,0){\scriptsize 17.2}}
+  \put(3.75,-0.72){\makebox(0,0){\scriptsize 비행 고도 (m)}}
+  \put(0.1,3.3){\textcolor{cAll}{\rule{0.22cm}{0.22cm}}}\put(0.42,3.41){\makebox(0,0)[l]{\scriptsize 전체}}\put(1.4,3.3){\textcolor{cEx}{\rule{0.22cm}{0.22cm}}}\put(1.72,3.41){\makebox(0,0)[l]{\scriptsize 8월 29일 비행 제외}}
+  \end{picture}
+  \caption{5m 단위의 100프레임당 사람 라벨 수 (0--5m는 142, 30m 이상은 274프레임)}
+  \label{fig:bins}
+\end{figure}
+
+\subsection{비행을 하나씩 뺀 결과}
+표~\ref{tab:loo}에 비행을 하나씩 뺀 결과를 정리했다.
+100프레임당 라벨은 비행에 따라 2.7개에서 80.4개까지 달랐다.
+라벨이 적은 비행을 빼도 결과가 바뀌었다.
+9월 5일 10시 31분 비행을 빼면 15m 이상 25m 미만이 38.2개로 늘었다.
+같은 날 11시 25분 비행을 빼면 25m 이상이 12.3개에서 20.8개로 늘었다.
+두 비행은 프레임이 많고 사람이 적어 구간 평균을 낮추고 있었다.
+
+\subsection{사람 박스의 크기}
+표~\ref{tab:size}에 면적 기준으로 나눈 박스 비율을 정리했다.
+작은 박스의 비율은 15m 미만에서 23.7\%로 가장 높았다.
+고도가 낮을수록 물체가 크게 찍힌다는 경향~\cite{auair}과 달랐다.
+8월 29일 비행을 빼면 15m 이상 25m 미만의 비율이 11.3\%에서 26.5\%로 늘었다.
+
+\begin{table}[!ht]
+  \centering\small
+  \caption{면적별 박스 비율(\%, 제외: 8월 29일 비행)}
+  \label{tab:size}
   \begin{tabular}{lrrrr}
     \toprule
-    고도 & 전체 프레임 & 사람 라벨 & 100프레임당 라벨 & 박스 높이 중앙값 \\
+    고도 & 작음 & 중간 & 큼 & 작음 (제외) \\
     \midrule
-    15m 미만 & 8,275 & 938 & 11.3 & 66px \\
-    15m 이상 25m 미만 & 11,809 & 1,215 & 10.3 & 55px \\
-    25m 이상 & 10,147 & 920 & 9.1 & 53px \\
+    15m 미만 & 23.7 & 58.2 & 18.1 & 24.1 \\
+    15--25m & 11.3 & 58.5 & 30.2 & 26.5 \\
+    25m 이상 & 16.3 & 73.4 & 10.3 & 22.2 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{같은 비행 안의 박스 높이}
+같은 비행 안에서도 박스 높이를 비교했다.
 세 구간 모두에 사람 라벨이 50개 이상인 비행은 세 개였다.
-표~\ref{tab:flight}에 이 비행들의 박스 높이를 정리했다.
-두 비행에서는 고도가 높은 구간일수록 박스가 작았다.
-9월 5일 14시 35분 비행에서는 이 경향이 나타나지 않았다.
+9월 5일 14시 21분 비행의 중앙값은 97px, 79px, 70px로 고도에 따라 줄었다.
+9월 6일 비행도 58px, 56px, 53px로 줄었지만 차이가 작았다.
+9월 5일 14시 35분 비행은 57px, 44.5px, 55px로 이 경향이 없었다.
 
-\begin{table}[h]
-  \centering
-  \caption{비행별 사람 박스 높이의 중앙값 (괄호는 라벨 수)}
-  \label{tab:flight}
-  \begin{tabular}{lrrr}
-    \toprule
-    비행 & 15m 미만 & 15m 이상 25m 미만 & 25m 이상 \\
-    \midrule
-    9월 5일 14시 21분 & 97px (221) & 79px (140) & 70px (119) \\
-    9월 5일 14시 35분 & 57px (123) & 44.5px (86) & 55px (58) \\
-    9월 6일 15시 7분 & 58px (169) & 56px (785) & 53px (555) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\subsection{다른 분류와의 비교}
+8월 29일 비행의 비율은 승용차 3.9\%, 자전거 2.0\%, 밴 1.4\%였다.
+나머지 네 분류는 1\% 미만이었다.
+40.4\%를 차지한 것은 사람뿐이었다.
 
-\section{결론}
-AU-AIR의 사람 라벨은 15m 이상 25m 미만에 가장 많았다.
-그러나 이 분포는 비행 하나의 영향을 크게 받았다.
-따라서 이 데이터로 고도별 비교를 할 때는 비행별 분포도 확인해야 한다고 보았다.
+\section{고찰}
+고도 구간별 라벨 수는 비행마다 다른 사람 라벨 빈도에 좌우되었다.
+따라서 구간별 차이를 고도의 영향으로 바로 해석하기 어려웠다.
+이 데이터로 고도별 탐지 성능을 비교한다면 세 가지가 필요하다고 보았다.
+비행 단위의 학습용과 시험용 분리, 비행별 결과 표기, 비행을 하나씩 뺀 검증이었다.
 
 이 연구에는 다음과 같은 한계가 있었다.
 주석에 카메라 각도가 없어 그 영향을 고도와 구분하지 못했다.
 같은 사람이 여러 프레임에 나올 수 있어 라벨 수를 인원으로 볼 수 없었다.
-너비나 높이가 0 이하인 사람 박스 6개도 집계에 포함했다.
+너비나 높이가 0 이하인 사람 박스 6개는 면적 분석에서만 뺐다.
 데이터셋 하나만 보았고, 통계 검정과 탐지 성능 측정은 하지 않았다.
 
-% 참고문헌은 직접 찾아 원문을 확인한 것만 넣습니다.
-\begin{thebibliography}{9}
+\section{결론}
+AU-AIR의 사람 라벨은 15m 이상 25m 미만에 가장 많았다.
+그러나 이 분포는 비행 하나의 영향을 크게 받았고, 다른 비행을 빼도 값이 바뀌었다.
+박스 크기도 고도만으로 설명되지 않았다.
+따라서 이 데이터로 고도별 비교를 할 때는 비행별 분포도 확인해야 한다고 보았다.
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
   \bibitem{auair} I. Bozcan and E. Kayacan, ``AU-AIR: A Multi-modal Unmanned Aerial Vehicle Dataset for Low Altitude Traffic Surveillance,'' in \textit{Proc. IEEE Int. Conf. Robotics and Automation (ICRA)}, pp. 8504--8510, 2020.
   \bibitem{kiefer} B. Kiefer, M. Messmer, and A. Zell, ``Diminishing Domain Bias by Leveraging Domain Labels in Object Detection on UAVs,'' arXiv:2101.12677, 2021.
+  \bibitem{uavdt} D. Du et al., ``The Unmanned Aerial Vehicle Benchmark: Object Detection and Tracking,'' arXiv:1804.00518, 2018.
+  \bibitem{archangel} Y.-T. Shen et al., ``Archangel: A Hybrid UAV-based Human Detection Benchmark with Position and Pose Metadata,'' \textit{IEEE Access}, vol. 11, pp. 80958--80972, 2023.
+  \bibitem{coco} COCO Consortium, ``COCO API,'' https://github.com/cocodataset/cocoapi.
 \end{thebibliography}
 
 \end{document}
